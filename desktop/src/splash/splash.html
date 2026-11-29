@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:" />
+    <meta name="color-scheme" content="dark" />
+    <title>Clipador</title>
+    <link rel="stylesheet" href="splash.css" />
+  </head>
+  <body>
+    <!-- Abertura: marca, uma linha de estado e a trilha em movimento -->
+    <main id="loading" class="loading">
+      <svg class="mark" viewBox="0 0 32 32" width="56" height="56" aria-hidden="true">
+        <rect width="32" height="32" rx="6" fill="#1f2125" />
+        <rect x="5" y="14" width="22" height="4" rx="1" fill="#474c55" />
+        <rect x="11" y="9" width="10" height="14" rx="1.5" fill="#ffd84d" />
+      </svg>
+      <h1 class="wordmark">Clipador</h1>
+      <p id="status" class="status" role="status" aria-live="polite">Iniciando o Clipador…</p>
+      <div class="rail" aria-hidden="true"><span class="clip"></span></div>
+    </main>
+
+    <!-- Erro: o que aconteceu, as ultimas linhas do log e o que da para fazer -->
+    <main id="error" class="error" hidden>
+      <header class="bar">
+        <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#1f2125" />
+          <rect x="5" y="14" width="22" height="4" rx="1" fill="#474c55" />
+          <rect x="11" y="9" width="10" height="14" rx="1.5" fill="#ffd84d" />
+        </svg>
+        <span>Clipador</span>
+      </header>
+
+      <section class="body">
+        <h1 id="error-title" class="title"></h1>
+        <p id="error-message" class="message"></p>
+
+        <p class="log-label" id="log-label">Últimas linhas do log</p>
+        <pre id="error-log" class="log" tabindex="0" aria-labelledby="log-label"></pre>
+
+        <form id="port-form" class="port-form" hidden novalidate>
+          <label for="port-input">Nova porta</label>
+          <input id="port-input" name="port" type="number" inputmode="numeric" min="1024" max="65535" step="1" required />
+          <button type="submit" class="btn primary">Salvar e tentar de novo</button>
+          <button type="button" id="port-cancel" class="btn">Cancelar</button>
+          <p class="hint">
+            A porta padrão é 8000. Se você trocar, atualize também os endereços de retorno cadastrados no YouTube,
+            no Instagram e no TikTok.
+          </p>
+        </form>
+
+        <p id="feedback" class="feedback" role="alert" hidden></p>
+
+        <div id="actions" class="actions">
+          <button type="button" id="retry" class="btn primary">Tentar de novo</button>
+          <button type="button" id="open-logs" class="btn">Abrir pasta de logs</button>
+          <button type="button" id="change-port" class="btn">Trocar porta</button>
+          <button type="button" id="change-data-dir" class="btn" hidden>Escolher outra pasta</button>
+          <span class="spacer"></span>
+          <button type="button" id="quit" class="btn quiet">Sair</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="splash.js"></script>
+  </body>
+</html>

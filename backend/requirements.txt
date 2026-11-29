@@ -1,0 +1,32 @@
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+pydantic-settings>=2.3
+# Leitura e regravacao do arquivo de configuracoes (ja vinha com o pydantic-settings)
+python-dotenv>=1.0
+# Banco e fila
+sqlalchemy>=2.0.30
+# Seguranca
+cryptography>=42
+argon2-cffi>=23.1
+# HTTP (APIs oficiais das plataformas)
+httpx>=0.27
+# Chat ao vivo da Twitch (IRC sobre WebSocket; ja vinha com o uvicorn[standard])
+websockets>=13
+# Midia e analise
+numpy>=1.26
+opencv-python-headless>=4.9
+pillow>=10.3
+# Transcricao local (GPU quando disponivel)
+faster-whisper>=1.1
+nvidia-cublas-cu12; platform_system == "Windows" or platform_system == "Linux"
+nvidia-cudnn-cu12>=9,<10; platform_system == "Windows" or platform_system == "Linux"
+# IA
+anthropic>=0.40
+# Fuso horario no Windows
+tzdata
+# Testes
+pytest>=8
+respx>=0.21

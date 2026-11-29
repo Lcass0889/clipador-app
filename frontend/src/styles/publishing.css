@@ -1,0 +1,643 @@
+/* Calendário, publicações, notificações e tarefas. Usa os tokens e as classes de app.css. */
+
+/* ------------------------------------------------------------------ calendário */
+/* barra única: navegação e mês à esquerda; legenda, visão e fuso à direita */
+.cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.cal-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 28px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-1);
+}
+.cal-stepper .icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+}
+.cal-stepper .icon-btn:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.cal-stepper .icon-btn:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.cal-stepper .btn {
+  height: 28px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 1px 0 0 var(--line-strong), inset -1px 0 0 var(--line-strong);
+}
+.cal-stepper .btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+.cal-stepper .btn:disabled {
+  background: transparent;
+  box-shadow: inset 1px 0 0 var(--line-strong), inset -1px 0 0 var(--line-strong);
+}
+.cal-stepper .icon-btn:focus-visible,
+.cal-stepper .btn:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.cal-title {
+  font: var(--w-strong) var(--text-xl) / var(--lh-snug) var(--font-display);
+  font-stretch: 92%;
+  white-space: nowrap;
+}
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+.cal-legend .platform-dot {
+  width: 8px;
+  height: 8px;
+}
+.cal-bar .check {
+  font-size: var(--text-label);
+  color: var(--ink-2);
+}
+.cal-tz {
+  width: 220px;
+}
+.cal-tz .input {
+  height: 30px;
+  font-size: var(--text-sm);
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--line-soft);
+  box-shadow: var(--shadow-edge);
+}
+.cal-weekday {
+  padding: 7px 8px;
+  background: var(--panel);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-weight: var(--w-semibold);
+}
+.cal-day {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  /* cinco semanas cabem na altura da janela: 300 px são o cabeçalho da página, a barra do calendário,
+     a linha dos dias da semana e o rodapé; entre 84 e 160 px por dia */
+  min-height: clamp(84px, calc((100dvh - 300px) / 5), 160px);
+  padding: 6px;
+  background: var(--panel);
+}
+.cal-day.is-outside {
+  background: color-mix(in srgb, var(--panel) 45%, var(--bg));
+}
+.cal-day.is-outside .cal-daynum {
+  color: var(--ink-4);
+}
+.cal-dayhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px;
+}
+.cal-daynum {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* hoje: o amarelo de seleção (não é estado) */
+.cal-day.is-today .cal-daynum {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.cal-daylabel {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--w-semibold);
+}
+.cal-today-tag {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--w-bold);
+}
+.cal-add {
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+/* o "+" do dia aparece com o mouse sobre o dia ou com o foco do teclado em qualquer item dele */
+.cal-day:hover .cal-add,
+.cal-day:focus-within .cal-add,
+.cal-add:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .cal-add {
+    opacity: 1;
+  }
+}
+.cal-items {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cal-item,
+.cal-entry {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.cal-item:focus-visible,
+.cal-entry:focus-visible {
+  outline-offset: 1px;
+}
+.cal-item:hover,
+.cal-entry:hover {
+  background: var(--hover);
+}
+/* etiqueta de 20 px: ponto da plataforma, horário, título e ponto de estado */
+.cal-item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: var(--text-xs);
+  line-height: 20px;
+}
+.cal-item .platform-dot {
+  width: 7px;
+  height: 7px;
+}
+.cal-item-time {
+  color: var(--ink-2);
+  font-size: var(--text-tag);
+}
+.cal-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+.cal-status.tone-info {
+  background: var(--info);
+}
+.cal-status.tone-ok {
+  background: var(--ok);
+}
+.cal-status.tone-warn {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+.cal-status.tone-danger {
+  background: var(--danger);
+}
+.cal-status.tone-accent {
+  background: var(--accent);
+}
+.cal-entry {
+  --platform: var(--ink-3);
+  display: grid;
+  gap: 4px;
+  padding: 7px 8px;
+  font-size: var(--text-sm);
+}
+.cal-entry[data-platform="youtube"] {
+  --platform: var(--yt);
+}
+.cal-entry[data-platform="instagram"] {
+  --platform: var(--ig);
+}
+.cal-entry[data-platform="tiktok"] {
+  --platform: var(--tt);
+}
+.cal-entry-title {
+  font-weight: var(--w-semibold);
+  overflow-wrap: anywhere;
+}
+.cal-entry .mono {
+  font-size: var(--text-label);
+}
+.cal-item.is-cancelled,
+.cal-entry.is-cancelled {
+  opacity: 0.6;
+}
+.is-cancelled .cal-item-title,
+.is-cancelled .cal-entry-title {
+  text-decoration: line-through;
+}
+.cal-more {
+  justify-self: start;
+  font-size: var(--text-xs);
+}
+.cal-month .cal-none {
+  display: none;
+}
+.cal-foot {
+  min-height: 20px;
+}
+
+/* semana: cada coluna mostra o dia por extenso e os itens completos */
+.cal-week .cal-weekday,
+.cal-week .cal-daynum {
+  display: none;
+}
+.cal-week .cal-daylabel {
+  display: inline-flex;
+}
+.cal-week .cal-day {
+  /* a semana ocupa a altura que sobra na janela, nunca menos de 300 px */
+  min-height: max(300px, calc(100dvh - 300px - var(--titlebar-h, 0px)));
+  padding: 8px;
+  gap: 8px;
+}
+.cal-week .cal-add {
+  opacity: 1;
+}
+.cal-week .cal-items {
+  gap: 6px;
+}
+
+@media (min-width: 701px) {
+  .cal-month .cal-items > :nth-child(n + 5) {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .cal-bar > .grow {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  /* telas estreitas: lista de dias em vez de grade */
+  .cal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal-grid.is-blank {
+    display: none;
+  }
+  .cal-weekday,
+  .cal-daynum,
+  .cal-more {
+    display: none;
+  }
+  .cal-daylabel {
+    display: inline-flex;
+  }
+  .cal-day,
+  .cal-week .cal-day {
+    min-height: 0;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .cal-month .cal-day.is-outside,
+  .cal-month .cal-day.is-empty:not(.is-today) {
+    display: none;
+  }
+  .cal-month .cal-none {
+    display: block;
+  }
+  .cal-add {
+    width: 30px;
+    height: 30px;
+    opacity: 1;
+  }
+  .cal-items {
+    gap: 6px;
+  }
+  .cal-item {
+    height: auto;
+    gap: 8px;
+    padding: 8px;
+    font-size: var(--text-input);
+    line-height: var(--lh-snug);
+  }
+  .cal-item-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .cal-tz {
+    flex: 1 1 200px;
+    width: auto;
+    min-width: 0;
+  }
+  .cal-title {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+
+/* ------------------------------------------------------------------ publicações */
+.pub-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.pub-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pub-rows {
+  list-style: none;
+}
+/* linha de 56 px: miniatura 9:16, título com a meta, status e ações no fim */
+.pub-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 72px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.pub-row:last-child {
+  border-bottom: 0;
+}
+.pub-row:hover {
+  background: color-mix(in srgb, var(--hover) 45%, transparent);
+}
+.pub-thumb {
+  align-self: start;
+  width: 32px;
+}
+.pub-thumb .thumb {
+  height: 56px;
+  border-radius: var(--radius-sm);
+}
+.pub-thumb .thumb .icon {
+  width: 14px;
+  height: 14px;
+}
+.pub-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.pub-title {
+  color: var(--ink);
+  font-size: var(--text-input);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+  text-decoration: none;
+}
+.pub-title:hover {
+  text-decoration: underline;
+}
+.pub-main .mono {
+  font-size: var(--text-xs);
+}
+.pub-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+}
+.pub-detail {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+.pub-error {
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+.pub-metric-value {
+  color: var(--ink-2);
+  font-weight: var(--w-semibold);
+}
+.pub-state {
+  justify-self: end;
+}
+.pub-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 440px;
+}
+.pub-row-actions .pub-actions {
+  gap: 4px;
+  justify-content: flex-end;
+}
+/* cancelar numa linha de lista: discreto, mas ainda com a cor de ação destrutiva */
+.btn-ghost.is-danger {
+  color: var(--danger);
+}
+.btn-ghost.is-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+@media (max-width: 1180px) {
+  /* janela média: as ações descem para uma linha própria, alinhadas ao título */
+  .pub-row {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  .pub-row-actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .pub-row-actions .pub-actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 620px) {
+  .pub-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    padding: 10px 12px;
+  }
+  .pub-state {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* diálogos de publicação */
+.pub-fixed-clip {
+  font-size: var(--text-sm);
+}
+.pub-dialog-title {
+  font-size: var(--text-md);
+  line-height: var(--lh-snug);
+}
+.pub-url {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.pub-datetime {
+  max-width: 260px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+
+/* ------------------------------------------------------------------ notificações e tarefas */
+.notif-filters,
+.jobs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* o primeiro cabeçalho de grupo acompanha o canto arredondado do painel */
+.notif-panel > .notif-group:first-child > .list-group-head,
+.jobs-panel .job-group:first-child > .list-group-head {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.jobs-panel > .job-list,
+.jobs-panel .job-list {
+  margin: 0;
+}
+.notif-list {
+  list-style: none;
+}
+/* linha: ponto de não lida, ícone do nível, texto e ações */
+.notif {
+  display: grid;
+  grid-template-columns: 8px 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.notif-list > .notif:last-child {
+  border-bottom: 0;
+}
+.notif:hover {
+  background: color-mix(in srgb, var(--hover) 45%, transparent);
+}
+.notif-mark {
+  width: 6px;
+  height: 6px;
+  margin: 7px 0 0 1px;
+  border-radius: 50%;
+}
+.notif.is-unread .notif-mark {
+  background: var(--accent);
+}
+.notif-icon {
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+.notif-action .notif-icon {
+  color: var(--warn);
+}
+.notif-warning .notif-icon {
+  color: var(--danger);
+}
+.notif-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+/* a linha clicavel ganha uma area propria: o fundo do hover e o anel de foco envolvem o bloco com folga,
+   e a margem negativa mantem o texto alinhado com as linhas sem link */
+.notif-main.is-link {
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.notif-main.is-link:hover {
+  background: color-mix(in srgb, var(--hover) 45%, transparent);
+}
+.notif-main.is-link:focus-visible {
+  outline-offset: 0;
+}
+.notif-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.notif-title {
+  color: var(--ink);
+  font-size: var(--text-input);
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+}
+.notif:not(.is-unread) .notif-title {
+  color: var(--ink-2);
+  font-weight: var(--w-medium);
+}
+.notif-body {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  white-space: pre-line;
+}
+.notif-when {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+.notif-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.notif-actions:empty {
+  display: none;
+}
+.notif-foot,
+.jobs-foot {
+  margin-top: 0;
+}
+@media (max-width: 620px) {
+  .notif {
+    grid-template-columns: 8px 16px minmax(0, 1fr);
+    padding: 12px;
+  }
+  .notif-actions {
+    grid-column: 3;
+    justify-content: flex-start;
+  }
+}
+/* em painel sem respiro, linhas e cabeçalhos de grupo usam 16 px de margem, como o título do painel */
+.jobs-panel .job-list > li,
+.jobs-panel .list-group-head,
+.notif-panel .list-group-head {
+  padding-inline: 16px;
+}
+.jobs-panel .job-group + .job-group {
+  margin-top: 0;
+}

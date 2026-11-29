@@ -1,0 +1,20 @@
+# Dependencias Python que vao dentro do app desktop.
+# Gerado por desktop\scripts\prepare-bundle.ps1 a partir de backend\requirements.txt
+# (sem os pacotes nvidia-* e sem as dependencias de teste). Nao edite a mao.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+pydantic-settings>=2.3
+python-dotenv>=1.0
+sqlalchemy>=2.0.30
+cryptography>=42
+argon2-cffi>=23.1
+httpx>=0.27
+websockets>=13
+numpy>=1.26
+opencv-python-headless>=4.9
+pillow>=10.3
+faster-whisper>=1.1
+anthropic>=0.40
+tzdata

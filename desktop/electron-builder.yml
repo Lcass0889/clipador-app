@@ -1,0 +1,59 @@
+# Empacotamento do Clipador para Windows (electron-builder 26).
+# Antes de empacotar, desktop\scripts\prepare-bundle.ps1 monta bundle\ (contrato, secao 2).
+# O caminho completo esta em scripts\build_desktop.ps1, na raiz do projeto.
+
+appId: com.clipador.app
+productName: Clipador
+copyright: Clipador
+
+asar: true
+compression: normal
+npmRebuild: false # a casca nao tem dependencias nativas
+
+directories:
+  output: dist
+
+# Codigo do Electron que vai para o app.asar.
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+
+# Python, dependencias, ffmpeg, backend e painel ficam fora do asar, em resources\.
+extraResources:
+  - from: bundle/runtime
+    to: runtime
+    filter:
+      - "**/*"
+      - "!**/__pycache__{,/**/*}"
+  - from: bundle/app
+    to: app
+    filter:
+      - "**/*"
+      - "!**/__pycache__{,/**/*}"
+
+# O app e todo em portugues; os outros idiomas do Chromium so ocupariam espaco.
+electronLanguages:
+  - pt-BR
+  - en-US
+
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Clipador
+  deleteAppDataOnUninstall: false
+  artifactName: Clipador-Setup-${version}.${ext}
+  include: build/installer.nsh
+
+# Sem publicacao e sem atualizacao automatica.
+publish: null

@@ -1,0 +1,199 @@
+/*
+  Moldura do programa: barra de título + lateral na mesma cor (--chrome), formando um "L" contínuo em volta da
+  bancada (--bg). Carregado por último (main.tsx): só sobrescreve cor e tipografia. Altura, posição e região
+  de arrasto da .titlebar continuam em desktop.css (contrato do teste do desktop).
+*/
+
+/* ------------------------------------------------------------------ barra de título */
+html.is-desktop .titlebar {
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+}
+/* a marca cobre a linha de baixo da barra: ela e a lateral formam uma peça só */
+.titlebar-brand {
+  margin-bottom: -1px;
+  background: var(--chrome);
+  border-right: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-brand);
+}
+html.is-desktop .titlebar-main {
+  padding-left: 32px;
+}
+/* nome da seção de primeiro nível: título de janela, discreto (o h1 da página é o título de leitura) */
+.titlebar .titlebar-section {
+  color: var(--ink-3);
+  font-size: var(--text-label);
+  font-weight: var(--w-medium);
+}
+/* em página aninhada: "voltar" em --ink-2 e a página atual em destaque */
+.titlebar .titlebar-section.is-current {
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+}
+.titlebar .titlebar-back {
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  font-weight: var(--w-medium);
+}
+.titlebar .titlebar-sep {
+  color: var(--ink-4);
+}
+.titlebar-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1h);
+  margin-left: var(--space-3);
+  min-width: 0;
+}
+.tb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1h);
+  flex: none;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  color: var(--ink-2);
+  font: var(--w-medium) var(--text-xs) / 1 var(--font-ui);
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-app-region: no-drag;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.tb-pill:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.tb-spinner {
+  width: 10px;
+  height: 10px;
+  border-width: 1.5px;
+  color: var(--info);
+}
+.tb-pill-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.tb-pill-warn:hover {
+  background: color-mix(in srgb, var(--warn) 22%, transparent);
+  color: var(--warn);
+}
+.tb-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ------------------------------------------------------------------ lateral */
+.sidebar {
+  width: var(--sidebar-w);
+  padding: 8px 8px 0;
+  background: var(--chrome);
+  border-right: 1px solid var(--line);
+}
+html.is-desktop .sidebar {
+  padding-top: 8px;
+}
+.sidebar .btn.sidebar-add {
+  width: auto;
+  height: 32px;
+  margin: 4px 2px 12px;
+  flex: none;
+}
+.sidebar nav {
+  display: grid;
+  gap: var(--space-0);
+}
+.nav-group-label {
+  padding: 14px 10px 4px;
+  color: var(--ink-3);
+  font: var(--w-semibold) var(--text-2xs) / var(--lh-snug) var(--font-ui);
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+/* contadores da lateral: só Notificações usa o amarelo */
+.nav-count-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.nav-count-neutral {
+  background: var(--raised);
+  color: var(--ink-2);
+}
+.nav-link.active .nav-count-neutral {
+  background: var(--hover);
+}
+.sidebar-foot {
+  margin-top: auto;
+  display: grid;
+  gap: var(--space-1h);
+  padding: 8px 2px 10px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-foot:empty {
+  display: none;
+}
+.sidebar-foot .upload-pill {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  gap: var(--space-1);
+  color: var(--ink);
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.sidebar-foot .upload-pill:hover {
+  border-color: var(--line-strong);
+}
+.upload-pill .track {
+  height: 4px;
+}
+.activity-title {
+  overflow: hidden;
+  font-size: var(--text-label);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.activity-stage {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+.activity-stage-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------ bancada */
+.content {
+  background: var(--bg);
+  scrollbar-color: var(--line-strong) transparent;
+}
+/* gravando a live: o ponto pulsa como "em andamento" (azul), não como falha */
+.tb-pill-rec {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.tb-pill-rec:hover {
+  background: color-mix(in srgb, var(--info) 22%, transparent);
+  color: var(--info);
+}
+.tb-dot-rec {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-dot-rec {
+    animation: none;
+  }
+}

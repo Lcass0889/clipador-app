@@ -1,0 +1,40 @@
+# dados e segredos
+data/
+.env
+*.key
+config.env
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+
+# desktop (tudo isto sai do scripts\build_desktop.ps1)
+desktop/node_modules/
+desktop/bundle/
+desktop/dist/
+desktop/build_log.txt
+
+# pastas de trabalho desta maquina: videos de lives, diagnosticos de postagem, testes
+_postar/
+_teste-pc-limpo/
+testes-reais/*
+!testes-reais/RELATORIO.md
+
+# configuracao local do Claude Code
+.claude/settings.local.json
+
+# videos soltos (as lives ficam na pasta de dados, nunca no repositorio)
+*.mp4
+*.mkv
+*.mov
+*.webm
+
+# sistema
+.DS_Store
+Thumbs.db

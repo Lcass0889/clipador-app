@@ -1,0 +1,290 @@
+/*
+  App desktop (Electron). Quase tudo aqui só vale com html.is-desktop, a classe que o preload põe antes do
+  primeiro quadro; no navegador (modo web) nada muda.
+
+  Janela: a barra de título é do próprio painel (40 px, região de arrasto) e os botões de minimizar,
+  maximizar e fechar são os nativos do Windows, desenhados por cima do canto direito. As variáveis
+  env(titlebar-area-*) dizem quanto da faixa está livre; os valores de reserva valem enquanto o sistema
+  não as informa. A cor do fundo é a mesma que o processo principal usa nos botões nativos (--bg).
+*/
+
+.titlebar {
+  display: none;
+}
+
+html.is-desktop {
+  --titlebar-h: env(titlebar-area-height, 40px);
+  /* largura ocupada pelos botões nativos, à direita */
+  --titlebar-controls: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 140px)));
+}
+
+/* ------------------------------------------------------------------ barra de título */
+html.is-desktop .titlebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 150;
+  display: flex;
+  align-items: stretch;
+  height: var(--titlebar-h);
+  padding-left: env(titlebar-area-x, 0px);
+  padding-right: var(--titlebar-controls);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: default;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+/* o que é clicável dentro da faixa não arrasta a janela */
+.titlebar a,
+.titlebar button {
+  -webkit-app-region: no-drag;
+}
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: var(--sidebar-w);
+  padding: 0 18px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: 0.01em;
+}
+.titlebar-brand .brand-mark {
+  width: 20px;
+  height: 14px;
+}
+.titlebar-brand .brand-mark::before {
+  inset: 5px 0;
+}
+.titlebar-brand .brand-mark::after {
+  inset: 0 6px;
+}
+.titlebar-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 12px 0 30px;
+}
+.titlebar-section {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: var(--w-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.titlebar-sep {
+  color: var(--ink-3);
+}
+.titlebar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 48%;
+  height: 26px;
+  margin-left: -8px;
+  padding: 0 8px 0 4px;
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.titlebar-back span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.titlebar-back:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.titlebar-back:active {
+  background: var(--raised);
+}
+.titlebar-actions {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding-right: 6px;
+}
+/* login, carregamento e erro: sem coluna lateral por baixo da marca */
+.titlebar-plain .titlebar-brand {
+  width: auto;
+  background: none;
+  border-right: 0;
+}
+/* com o painel aberto vale a barra dele; a simples sai */
+html.is-desktop:has(.app) .titlebar-plain {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ estrutura abaixo da barra */
+/* A janela não rola: quem rola é a coluna de conteúdo, para a barra de rolagem começar abaixo da barra de título. */
+html.is-desktop,
+html.is-desktop body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.is-desktop .app {
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  padding-top: var(--titlebar-h);
+}
+html.is-desktop .sidebar {
+  position: static;
+  height: auto;
+  min-height: 0;
+  padding-top: 10px;
+  overscroll-behavior: none;
+}
+/* a marca já está na barra de título */
+html.is-desktop .sidebar .brand {
+  display: none;
+}
+html.is-desktop .content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+html.is-desktop .auth {
+  height: calc(100dvh - var(--titlebar-h));
+  min-height: 0;
+  margin-top: var(--titlebar-h);
+  overflow-y: auto;
+  align-items: safe center;
+}
+/* acesso: a caixa fica sobre a bancada, com o título no display e o botão na largura toda */
+.auth {
+  background: var(--bg);
+}
+.auth-box h1 {
+  font-size: var(--text-2xl);
+}
+.auth-box .auth-note {
+  font-size: var(--text-sm);
+  line-height: var(--lh-body);
+}
+.auth-box .btn {
+  height: 36px;
+}
+/* diálogos escurecem o painel, não a barra de título (os botões nativos ficariam de outra cor) */
+html.is-desktop .dialog-overlay {
+  top: var(--titlebar-h);
+  overscroll-behavior: none;
+}
+@media (min-width: 621px) {
+  html.is-desktop .dialog {
+    max-height: min(calc(100vh - var(--titlebar-h) - 40px), 880px);
+  }
+}
+html.is-desktop .dialog-body {
+  overscroll-behavior: contain;
+}
+@media (min-width: 901px) {
+  html.is-desktop .editor-side {
+    max-height: calc(100dvh - 82px - var(--titlebar-h));
+  }
+  html.is-desktop .player-stage {
+    width: min(100%, calc((100dvh - 250px - var(--titlebar-h)) * 9 / 16));
+  }
+}
+@media (max-width: 900px) {
+  /* janela estreita: a barra de título faz o papel da barra superior do modo web */
+  html.is-desktop .app {
+    display: flex;
+    flex-direction: column;
+  }
+  html.is-desktop .topbar {
+    display: none;
+  }
+  html.is-desktop .content {
+    flex: 1 1 0;
+  }
+  html.is-desktop .bottombar {
+    position: static;
+    flex: none;
+  }
+  html.is-desktop .main {
+    padding-bottom: 28px;
+  }
+  html.is-desktop .editor-bar {
+    top: 0;
+  }
+  html.is-desktop .titlebar-brand {
+    width: auto;
+    padding: 0 0 0 14px;
+    background: none;
+    border-right: 0;
+  }
+  html.is-desktop .titlebar-main {
+    padding-left: 14px;
+  }
+  html.is-desktop .titlebar-actions {
+    display: flex;
+  }
+}
+
+/* ------------------------------------------------------------------ convenções de programa nativo */
+/* Cromo (navegação, botões, abas, rótulos) não é texto selecionável; o conteúdo continua sendo. */
+html.is-desktop
+  :is(.sidebar, .bottombar, .btn, .icon-btn, .tabs, .segmented, .toggle-set, .badge, .field-label, .check, .switch, .panel-head, .dialog-head, .dialog-foot, .page-actions, .editor-bar, .filters, .toast-close, summary) {
+  user-select: none;
+}
+/* Cursor comum em botões e linhas de navegação; a mãozinha fica só para links de texto. */
+html.is-desktop :is(button:not(.link-btn), summary, select, label.check, label.switch, .check input, .switch input, input[type="range"], input[type="color"], input[type="file"]),
+html.is-desktop :is(a.btn, a.icon-btn, .nav-link, .bottombar a, .upload-pill, .stat, .notif-main.is-link),
+html.is-desktop ::file-selector-button {
+  cursor: default;
+}
+/* Nada de imagem-fantasma ao arrastar links, ícones ou miniaturas. */
+html.is-desktop :is(a, img, svg) {
+  -webkit-user-drag: none;
+}
+html.is-desktop * {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Anel de foco só para quem navega pelo teclado: clicar com o mouse não acende contorno. */
+html.is-desktop :focus:not(:focus-visible) {
+  outline: none;
+}
+html.is-desktop select.input:focus:not(:focus-visible) {
+  border-color: var(--ink-3);
+}
+
+/* Barras de rolagem no tom do tema, com o polegar arredondado e recuado. */
+html.is-desktop * {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+html.is-desktop ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+html.is-desktop ::-webkit-scrollbar-track,
+html.is-desktop ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html.is-desktop ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-color: var(--line-strong);
+  background-clip: content-box;
+}
+html.is-desktop ::-webkit-scrollbar-thumb:hover,
+html.is-desktop ::-webkit-scrollbar-thumb:active {
+  background-color: var(--ink-3);
+}

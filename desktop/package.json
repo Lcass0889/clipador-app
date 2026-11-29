@@ -1,0 +1,19 @@
+{
+  "name": "clipador-desktop",
+  "productName": "Clipador",
+  "version": "0.1.0",
+  "description": "Clipador para Windows: cortes automáticos de vídeos de games para Shorts, Reels e TikTok.",
+  "author": "Clipador",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "electron .",
+    "smoke": "electron . --smoke",
+    "pack": "electron-builder --win dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.3.1",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,18 @@
+:tmi.twitch.tv CAP * ACK :twitch.tv/tags twitch.tv/commands
+:tmi.twitch.tv 001 justinfan12345 :Welcome, GLHF!
+:tmi.twitch.tv 002 justinfan12345 :Your host is tmi.twitch.tv
+:tmi.twitch.tv 372 justinfan12345 :You are in a maze of twisty passages, all alike.
+:tmi.twitch.tv 376 justinfan12345 :>
+:justinfan12345!justinfan12345@justinfan12345.tmi.twitch.tv JOIN #gaules
+:justinfan12345.tmi.twitch.tv 353 justinfan12345 = #gaules :justinfan12345
+:justinfan12345.tmi.twitch.tv 366 justinfan12345 #gaules :End of /NAMES list
+@emote-only=0;followers-only=-1;r9k=0;room-id=181077473;slow=0;subs-only=0 :tmi.twitch.tv ROOMSTATE #gaules
+@badge-info=subscriber/27;badges=subscriber/24,premium/1;client-nonce=4f5b1c0e7a2d4c1b9a8e3f6d2c1b0a99;color=#1E90FF;display-name=Fulano_BR;emotes=;first-msg=0;flags=;id=b34ccfc7-4977-403a-8a94-33c6bac34fb8;mod=0;returning-chatter=0;room-id=181077473;subscriber=1;tmi-sent-ts=1731877200123;turbo=0;user-id=123456789;user-type= :fulano_br!fulano_br@fulano_br.tmi.twitch.tv PRIVMSG #gaules :KKKKKKKKKKK que isso
+@badge-info=;badges=glhf-pledge/1;color=;display-name=Ciclano;emotes=emotesv2_5d3bd7a1a8d6481a8a4c4b8dd31ef0d1:0-3,5-8;first-msg=1;flags=;id=1a2b3c4d-0000-4000-8000-000000000001;mod=0;returning-chatter=0;room-id=181077473;subscriber=0;tmi-sent-ts=1731877201456;turbo=0;user-id=987654321;user-type= :ciclano!ciclano@ciclano.tmi.twitch.tv PRIVMSG #gaules :KEKW KEKW
+@badge-info=;badges=;color=#FF0000;display-name=Danca;emotes=;flags=;id=1a2b3c4d-0000-4000-8000-000000000002;mod=0;room-id=181077473;subscriber=0;tmi-sent-ts=1731877202000;turbo=0;user-id=555;user-type= :danca!danca@danca.tmi.twitch.tv PRIVMSG #gaules :ACTION dança no chat
+@badge-info=;badges=moderator/1;color=;display-name=Nightbot;emotes=;flags=;id=1a2b3c4d-0000-4000-8000-000000000003;mod=1;room-id=181077473;subscriber=0;tmi-sent-ts=1731877203000;turbo=0;user-id=19264788;user-type=mod :nightbot!nightbot@nightbot.tmi.twitch.tv PRIVMSG #gaules :Siga nas redes: !redes
+@badge-info=;badges=;color=;display-name=Beltrano;emotes=;flags=;id=1a2b3c4d-0000-4000-8000-000000000004;login=beltrano;mod=0;msg-id=sub;msg-param-cumulative-months=1;msg-param-sub-plan=Prime;room-id=181077473;subscriber=1;system-msg=Beltrano\ssubscribed\swith\sPrime.;tmi-sent-ts=1731877204000;user-id=777;user-type= :tmi.twitch.tv USERNOTICE #gaules :primeira vez aqui
+@login=fulano_br;room-id=;target-msg-id=b34ccfc7-4977-403a-8a94-33c6bac34fb8;tmi-sent-ts=1731877205000 :tmi.twitch.tv CLEARMSG #gaules :KKKKKKKKKKK que isso
+PING :tmi.twitch.tv
+:tmi.twitch.tv RECONNECT
+@msg-id=msg_channel_suspended :tmi.twitch.tv NOTICE #canalbanido :This channel does not exist or has been suspended.

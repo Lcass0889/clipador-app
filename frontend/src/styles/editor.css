@@ -1,0 +1,625 @@
+/* Editor do corte. */
+
+.editor-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+/* campos que recebem foco pelo teclado param abaixo da barra de ações e das abas fixas */
+html:has(.editor-page),
+.content:has(.editor-page) {
+  scroll-padding-top: 110px;
+}
+.editor-page > .page-head {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+/* ------------------------------------------------------------------ cabeçalho: fila, etiquetas, próximo */
+.editor-page .page-head h1 {
+  font-size: var(--text-stat);
+}
+.queue-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0);
+  padding: 0 var(--space-0);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.queue-pos {
+  min-width: 5.5ch;
+  padding: 0 var(--space-0);
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  text-align: center;
+  white-space: nowrap;
+}
+.editor-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1h);
+  white-space: nowrap;
+}
+.editor-badges .badges {
+  flex-wrap: nowrap;
+}
+.auto-next .check {
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ barra de ações */
+.editor-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.editor-bar-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-0);
+  background: var(--line);
+}
+.editor-bar-grow {
+  flex: 1 1 0;
+}
+/* estado do rascunho, à esquerda das ações */
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1h);
+  min-width: 52px;
+  margin-right: var(--space-1);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.save-state.is-dirty {
+  color: var(--ink-2);
+}
+.save-state .spinner {
+  width: 12px;
+  height: 12px;
+}
+.save-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--warn);
+}
+
+/* ------------------------------------------------------------------ atalhos do teclado (diálogo) */
+.shortcut-list {
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+}
+.shortcut-row {
+  display: contents;
+}
+.shortcut-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-2);
+}
+.shortcut-list dd {
+  color: var(--ink);
+}
+.shortcut-combo,
+.shortcut-combo > span {
+  display: inline-flex;
+  align-items: center;
+}
+.shortcut-plus {
+  padding: 0 3px;
+  color: var(--ink-3);
+  font-size: var(--text-2xs);
+}
+
+/* ------------------------------------------------------------------ duas colunas: prévia | abas */
+.editor {
+  display: grid;
+  /* a coluna da prévia acompanha o palco 9:16, que é limitado pela altura da janela; os 20 px cobrem a
+     barra de rolagem e o respiro à direita da coluna */
+  grid-template-columns: clamp(264px, calc((100dvh - 214px - var(--titlebar-h, 0px)) * 9 / 16 + 20px), 400px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.editor-side {
+  position: sticky;
+  top: 66px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-height: calc(100dvh - 82px);
+  padding-right: 4px;
+  overflow-y: auto;
+}
+.editor-main > .tabs {
+  padding: 0 8px;
+}
+.editor-tab {
+  padding: var(--space-4);
+}
+/* salvando (ClipEditor.tsx põe `inert` no painel): os controles não aceitam edição até o servidor responder.
+   O atraso evita piscar nos salvamentos rápidos; na volta não há transição. */
+.editor-tab[inert] {
+  opacity: 0.6;
+  transition: opacity var(--dur-2) var(--ease-out) 0.3s;
+}
+@media (min-width: 901px) {
+  /* --editor-bar-h é a altura medida da barra de ações (ClipEditor.tsx); 49 px é a barra de uma linha.
+     O seletor mais específico vence de propósito os 82 px fixos de desktop.css. */
+  .editor-page .editor > .editor-side {
+    top: calc(var(--editor-bar-h, 49px) + 12px);
+    max-height: calc(100dvh - var(--editor-bar-h, 49px) - 28px - var(--titlebar-h, 0px));
+    /* a página termina 48 px acima do fim da janela (.main) e esta coluna, 16 px: sem a folga de 32 px o
+       fim da rolagem empurraria a prévia para baixo da barra de ações */
+    margin-bottom: -32px;
+  }
+  /* as abas ficam à vista enquanto o painel rola, logo abaixo da barra de ações (z-index 20) */
+  .editor-main > .tabs {
+    position: sticky;
+    top: var(--editor-bar-h, 49px);
+    z-index: 10;
+    padding: 0 6px;
+    background: var(--panel);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .editor-main .tab {
+    padding: 0 9px;
+    font-size: var(--text-sm);
+  }
+}
+@media (min-width: 901px) and (max-width: 1440px) {
+  /* janela média (1360 px é a de referência): as ações cabem em uma linha, ainda com os ícones */
+  .editor-bar {
+    gap: var(--space-1h);
+  }
+  .editor-bar .btn {
+    padding: 0 10px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1280px) {
+  /* janela estreita: as sete ações cabem em uma linha sem os ícones (o indicador de espera continua) */
+  .editor-bar {
+    gap: 6px;
+  }
+  .editor-bar .btn {
+    padding: 0 10px;
+  }
+  .editor-bar .btn > .icon {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  /* uma linha só, com rolagem lateral, para a barra fixa não tomar a tela */
+  .editor-bar {
+    top: 52px;
+    flex-wrap: nowrap;
+    margin: 0 -14px;
+    padding: var(--space-2) 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .editor-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor-side {
+    position: static;
+    max-height: none;
+    padding-right: 0;
+    overflow: visible;
+  }
+  .editor-bar-sep,
+  .editor-bar-grow {
+    display: none;
+  }
+  .editor-tab {
+    padding: 14px 12px;
+  }
+  .save-state {
+    min-width: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ prévia */
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+/* legenda discreta acima de um vídeo (prévia e original) */
+.preview-caption {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-snug);
+}
+.preview > .preview-caption {
+  margin-bottom: calc(var(--space-1) * -1);
+}
+.player-stage {
+  position: relative;
+  width: min(100%, calc((100dvh - 250px) * 9 / 16));
+  min-width: 200px;
+  margin: 0 auto;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--stage);
+}
+/* palco maior: 214 px cobrem o cabeçalho baixo, a barra de ações, a legenda e o respiro inferior.
+   Mais específico que a regra de desktop.css (250 px), que não muda; o palco 16:9 continua com a regra dele. */
+@media (min-width: 901px) {
+  .editor-page .player-stage:not(.player-stage-wide) {
+    width: min(100%, calc((100dvh - 214px) * 9 / 16));
+  }
+  html.is-desktop .editor-page .player-stage:not(.player-stage-wide) {
+    width: min(100%, calc((100dvh - 214px - var(--titlebar-h)) * 9 / 16));
+  }
+}
+@media (max-width: 900px) {
+  .player-stage {
+    width: min(100%, 320px);
+  }
+}
+.player-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* corte longo horizontal: palco 16:9 na largura da coluna (vence a largura 9:16 do modo desktop) */
+.player-stage.player-stage-wide,
+html.is-desktop .player-stage.player-stage-wide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+@media (min-width: 901px) {
+  /* a coluna da prévia fica mais larga para o palco 16:9 não sair miúdo */
+  .editor.is-wide {
+    grid-template-columns: clamp(300px, 34vw, 500px) minmax(0, 1fr);
+  }
+}
+/* "Render anterior": a prévia está atrás do rascunho */
+.stage-flag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  pointer-events: none;
+}
+.stage-flag .badge {
+  background: color-mix(in srgb, var(--stage) 70%, var(--warn));
+  color: var(--on-media);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 55%, transparent);
+}
+.player-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 20px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.player-empty .icon {
+  color: var(--placeholder-ink);
+}
+.safe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.safe-zone {
+  position: absolute;
+  display: flex;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--danger) 34%, transparent) 0 6px,
+    color-mix(in srgb, var(--danger) 16%, transparent) 6px 12px
+  );
+  color: var(--on-media);
+  font-size: var(--text-2xs);
+  font-weight: var(--w-semibold);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.safe-zone span {
+  margin: auto;
+  padding: 2px 4px;
+  text-align: center;
+}
+.safe-top {
+  inset: 0 0 auto 0;
+  height: 10%;
+}
+.safe-bottom {
+  inset: auto 0 0 0;
+  height: 20%;
+}
+.safe-right {
+  top: 10%;
+  right: 0;
+  bottom: 20%;
+  width: 12%;
+}
+.safe-right span {
+  writing-mode: vertical-rl;
+}
+.safe-guide {
+  position: absolute;
+  left: 0;
+  right: 12%;
+  height: 0;
+  border-top: 1.5px dashed var(--accent);
+}
+.safe-guide span {
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--w-semibold);
+}
+.render-status {
+  display: grid;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--info) 28%, transparent);
+  border-radius: var(--radius);
+  background: var(--info-soft);
+}
+.preview-facts dd {
+  justify-self: start;
+}
+
+/* ------------------------------------------------------------------ corte */
+/* mais baixo que o padrão para a linha do tempo, os botões e o vídeo caberem na mesma tela */
+.editor-tab .source-player {
+  width: 100%;
+  max-height: 240px;
+  border-radius: var(--radius);
+  background: var(--stage);
+}
+/* início, fim e duração alinham a base mesmo quando uma dica quebra em duas linhas */
+.cut-range .field-hint {
+  min-height: 2.8em;
+}
+.cut-range .input-affix:has(.input-suffix) .input {
+  padding-right: 72px;
+}
+.cut-length-unit {
+  margin-left: 4px;
+  color: var(--ink-3);
+  font: var(--w-medium) var(--text-md) var(--font-ui);
+}
+.cut-length {
+  display: flex;
+  align-items: baseline;
+  padding-top: 6px;
+  height: 32px;
+  color: var(--ink);
+  font-size: var(--text-stat);
+  font-weight: var(--w-bold);
+  line-height: 1;
+}
+.cut-tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.cut-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cut-tools {
+  gap: var(--space-1h);
+}
+/* marcar início/fim altera o corte: contorno de destaque em vez do contorno neutro */
+.btn.btn-mark:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--accent-line), var(--shadow-1);
+}
+.btn.btn-mark .kbd {
+  min-width: 16px;
+  height: 16px;
+  margin-left: var(--space-0);
+  border-bottom-width: 1px;
+}
+
+/* ------------------------------------------------------------------ enquadramento */
+.source-frame {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--stage);
+  touch-action: none;
+  user-select: none;
+}
+.source-frame video,
+.source-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.crop-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--stage) 68%, transparent);
+  pointer-events: none;
+}
+.crop-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  pointer-events: none;
+}
+.facecam-rect {
+  position: absolute;
+  border: 2px solid var(--tt);
+  background: color-mix(in srgb, var(--tt) 14%, transparent);
+}
+.facecam-rect.is-editable {
+  cursor: move;
+  touch-action: none;
+}
+.facecam-rect span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 5px;
+  background: var(--tt);
+  color: var(--tt-ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--w-semibold);
+}
+.facecam-handle {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--tt-ink);
+  border-radius: var(--radius-sm);
+  background: var(--tt);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------------ legendas e efeitos */
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 340px;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.word {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+}
+.word:hover:not(:focus-within) {
+  border-color: var(--field-line);
+}
+/* o foco do campo aparece na palavra inteira, com o mesmo anel dos outros campos */
+.word:focus-within {
+  border-color: transparent;
+  outline: 2px solid var(--accent-text);
+  outline-offset: 0;
+}
+.word .input {
+  width: auto;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  field-sizing: content;
+}
+.word .input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.word button {
+  width: 22px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+.word button:focus-visible {
+  outline-offset: -2px;
+}
+.word button:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+/* itens de efeito: linhas separadas por divisor, sem caixa dentro do painel */
+.fx-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--line-soft);
+}
+.fx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.fx-row > .field {
+  flex: 1 1 104px;
+}
+.fx-row > .fx-wide {
+  flex: 3 1 220px;
+}
+.fx-row > .icon-btn {
+  margin-left: auto;
+}
+.fx-note {
+  align-self: center;
+}
+
+/* ------------------------------------------------------------------ grupos dos formulários das abas */
+/* seções separadas por linha, sem caixas internas; o título de grupo é o h3 de 13 px */
+.editor-tab > .stack-lg {
+  gap: var(--space-4);
+}
+.editor-tab :is(.stack, .stack-lg) > section + section {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-soft);
+}
+/* contagem ao lado do título do grupo (palavras, zooms, efeitos) */
+.editor-tab h3 .num {
+  margin-left: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--w-regular);
+}
+/* dentro do painel de abas o aviso não tem contorno, só o fundo tingido */
+.editor-tab .notice {
+  border-color: transparent;
+}
+.help-lead {
+  color: var(--ink-2);
+  font-weight: var(--w-semibold);
+}
