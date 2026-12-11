@@ -36,6 +36,11 @@ def no_network(monkeypatch):
     monkeypatch.setattr(youtube, "check", lambda token, http: [])
     monkeypatch.setattr(_ig, "check", lambda token, ig_id, http: [])
     monkeypatch.setattr(_tt, "check", lambda token, http: [])
+    # nem a busca do post no perfil do TikTok (depois de um envio para a caixa de entrada) e as metricas das outras
+    # plataformas: com a rede de verdade, o token falso volta 401 e vira aviso de "Reconecte a conta"
+    monkeypatch.setattr(_tt, "list_videos", lambda token, http, since_ts, max_pages=5: [])
+    monkeypatch.setattr(_tt, "fetch_metrics", lambda token, ids, http: {})
+    monkeypatch.setattr(_ig, "fetch_metrics", lambda token, ids, http: {})
 
 
 def publish_results() -> list[str]:
