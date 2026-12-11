@@ -224,9 +224,9 @@ def health() -> dict:
     return {"status": "ok", "version": __version__}
 
 
-from .api import auth, integrations, library, lives, publishing, research, system  # noqa: E402
+from .api import auth, integrations, library, lives, publishing, research, stories, system  # noqa: E402
 
-for module in (auth, library, lives, research, publishing, system, integrations):
+for module in (auth, library, lives, research, publishing, system, integrations, stories):
     app.include_router(module.router)
 
 if FRONTEND_DIST.is_dir():

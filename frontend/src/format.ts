@@ -237,6 +237,8 @@ export const JOB_STATUS: Record<JobStatus, { label: string; tone: Tone }> = {
   cancelled: { label: "Cancelada", tone: "neutral" },
 };
 export const JOB_LABELS: Record<string, string> = {
+  "story.produce": "Fábrica de Histórias",
+  "ollama.pull": "Download de modelo de IA local",
   "video.import_url": "Importação por link",
   "video.ingest": "Validação do vídeo",
   "video.transcribe": "Transcrição",

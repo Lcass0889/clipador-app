@@ -28,6 +28,8 @@ _stop = threading.Event()
 def register_handlers() -> None:
     """Importa os modulos que registram handlers na fila."""
     from . import live, maintenance, pipeline  # noqa: F401
+    from . import local_ai  # noqa: F401
+    from .stories import pipeline as stories_pipeline  # noqa: F401
     from .publish import scheduler  # noqa: F401
 
 
@@ -80,6 +82,12 @@ def _scheduler_loop() -> None:
             tick()
         except Exception:  # noqa: BLE001
             log.exception("falha no agendador")
+        try:
+            from .idle_shutdown import check as idle_check
+
+            idle_check()
+        except Exception:  # noqa: BLE001
+            log.exception("falha ao conferir o desligamento ao fim da fila")
         _stop.wait(20)
 
 

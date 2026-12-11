@@ -161,6 +161,27 @@ GROUPS: tuple[GroupSpec, ...] = (
         ),
     ),
     GroupSpec(
+        "watermark", "Marca d'água anti-roubo",
+        "Seu @ escrito por cima dos cortes e das histórias, para quem repostar sem crédito não conseguir "
+        "esconder a origem. Vale para os próximos vídeos renderizados.",
+        "",
+        (
+            FieldSpec("CLIPADOR_WATERMARK_TEXT", "Texto da marca d'água",
+                      help="Ex.: @seucanal. Vazio desliga a marca d'água."),
+            FieldSpec("CLIPADOR_WATERMARK_MODE", "Comportamento", type="select", options=(
+                ("off", "Desligada"),
+                ("static", "Fixa num canto ou no centro"),
+                ("moving", "Flutuante (muda de lugar a cada 8 s, mais difícil de cortar fora)"),
+            )),
+            FieldSpec("CLIPADOR_WATERMARK_POSITION", "Posição da marca fixa", type="select", options=(
+                ("center", "Centro, sobre o vídeo"),
+                ("lower", "Centro, mais para baixo"),
+                ("top_right", "Alto, à direita"),
+                ("bottom_left", "Embaixo, à esquerda"),
+            )),
+        ),
+    ),
+    GroupSpec(
         "limits", "Limites",
         "Tetos de gasto com IA paga, de espaço em disco e de tamanho dos vídeos.",
         "",

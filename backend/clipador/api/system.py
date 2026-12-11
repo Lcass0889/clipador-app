@@ -35,6 +35,7 @@ JOB_LABELS = {
     "live.segment": "Gravação da live: preparo de uma parte", "live.mark": "Gravação da live: corte do momento marcado",
     "live.orphan_check": "Gravação da live: verificação de gravação interrompida",
     "live.raw_cleanup": "Gravação da live: limpeza da gravação bruta",
+    "story.produce": "Fábrica de Histórias", "ollama.pull": "Download de modelo de IA local",
 }
 
 

@@ -26,6 +26,15 @@ Só saem as chamadas às APIs que você ligar (IA paga, pesquisa de referências
 9. **Agenda e publica** nas contas conectadas, com limite diário, fuso horário, espera mínima depois da live, bloqueio
    de duplicidade e novas tentativas.
 10. **Compara resultados** dos seus próprios vídeos, separando tendência de conclusão.
+11. **Fábrica de Histórias** (vinda do Clipador Pro Mark 3): a IA escreve uma história de ficção em capítulos,
+    com memória de personagens e fatos; uma voz neural narra (Kokoro e Piper no computador, Edge-TTS online como
+    reserva); o Clipador monta o vídeo completo 16:9 com legenda karaokê e os cortes 9:16 de suspense, e exporta
+    tudo para `Cortes prontos\Histórias` com o roteiro e o texto para postar.
+12. **Marca d'água anti-roubo** (opcional): o seu @ fixo ou passeando pela tela nos cortes verticais.
+13. **IA local sem complicação**: a aba Configurações → IA local mostra RAM, placa de vídeo e disco, recomenda o
+    modelo do Ollama que cabe na máquina e baixa com um clique.
+14. **Desligar o PC quando a fila terminar** (página Tarefas): vale uma vez, só desliga se tudo deu certo e avisa
+    2 minutos antes; publicações agendadas não saem com o PC desligado.
 
 ## Instalar e usar
 
@@ -82,6 +91,10 @@ O botão **Pausar automação** (no Painel e no ícone da bandeja) interrompe pu
 - A câmera segue o movimento, não “entende” a cena. Em jogos com a tela toda em movimento o programa escolhe um
   layout que preserva o centro e o HUD; ajuste no editor quando precisar.
 - Modelos locais pequenos podem escrever títulos pouco fiéis. No modo Revisão você confere antes.
+- Histórias: a primeira narração com Kokoro baixa cerca de 355 MB (Piper, 63 MB); Edge-TTS precisa de internet.
+  Modelos locais pequenos (3B) escrevem histórias simples e às vezes não acertam a escolha dos cortes: aí o
+  Clipador escolhe trechos espalhados pela história, sempre em frases completas.
+- A marca d'água entra nos cortes verticais e nas histórias, não no corte longo horizontal.
 - O instalador não é assinado digitalmente: em outro computador o Windows pode pedir confirmação para executar.
 - Nenhum padrão ou métrica aqui garante visualizações: são hipóteses para testar.
 
@@ -145,3 +158,11 @@ confere painel, bandeja, notificações e o bloqueio de acesso de fora; depois d
 
 Use apenas vídeos seus ou que você tem autorização para usar, e respeite os termos de cada plataforma.
 As fontes das legendas são de licença aberta (OFL/Apache), com os textos de licença em `backend/assets/fonts`.
+
+## Origem dos recursos de histórias
+
+A Fábrica de Histórias, as vozes neurais, a marca d'água, o desligamento ao fim da fila e a recomendação de
+modelos do Ollama vieram do **Clipador Pro Mark 3**, de um amigo do projeto (um app Gradio que abria no navegador).
+O código original está guardado sem mudanças em [referencias/clipador-pro-mark-3](referencias/clipador-pro-mark-3)
+para consulta; o Clipador não o executa. Aqui esses recursos foram reescritos dentro do programa: fila de tarefas
+com cancelar e repetir, painel próprio, exportação na pasta de cortes prontos e sem abrir navegador.

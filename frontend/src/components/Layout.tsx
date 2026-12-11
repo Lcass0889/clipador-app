@@ -18,21 +18,28 @@ interface NavItem {
   to: string;
   label: string;
   icon: IconName;
-  group: 1 | 2 | 3;
+  group: 1 | 2 | 3 | 4;
 }
 const NAV: NavItem[] = [
   { to: "/", label: "Painel", icon: "panel", group: 1 },
   { to: "/biblioteca", label: "Biblioteca", icon: "film", group: 1 },
   { to: "/gravar", label: "Gravar live", icon: "record", group: 1 },
+  { to: "/historias", label: "Histórias", icon: "book", group: 1 },
   { to: "/publicacoes", label: "Publicações", icon: "send", group: 2 },
-  { to: "/metricas", label: "Desempenho", icon: "chart", group: 2 },
   { to: "/calendario", label: "Calendário", icon: "calendar", group: 2 },
+  { to: "/metricas", label: "Desempenho", icon: "chart", group: 2 },
   { to: "/contas", label: "Contas", icon: "user", group: 2 },
-  { to: "/referencias", label: "Referências", icon: "book", group: 2 },
-  { to: "/projetos", label: "Projetos", icon: "folder", group: 2 },
-  { to: "/tarefas", label: "Tarefas", icon: "tasks", group: 3 },
-  { to: "/notificacoes", label: "Notificações", icon: "bell", group: 3 },
-  { to: "/configuracoes", label: "Configurações", icon: "sliders", group: 3 },
+  { to: "/projetos", label: "Projetos", icon: "folder", group: 3 },
+  { to: "/referencias", label: "Referências", icon: "search", group: 3 },
+  { to: "/tarefas", label: "Tarefas", icon: "tasks", group: 4 },
+  { to: "/notificacoes", label: "Notificações", icon: "bell", group: 4 },
+  { to: "/configuracoes", label: "Configurações", icon: "sliders", group: 4 },
+];
+const NAV_GROUPS: { group: NavItem["group"]; label: string | null }[] = [
+  { group: 1, label: null },
+  { group: 2, label: "Publicar" },
+  { group: 3, label: "Organizar" },
+  { group: 4, label: "Sistema" },
 ];
 const MOBILE_MAIN = ["/", "/biblioteca", "/calendario", "/publicacoes"];
 
@@ -254,15 +261,16 @@ export function Layout({ children }: { children: ReactNode }) {
           Adicionar vídeo
         </Button>
         <nav aria-label="Principal">
-          {NAV.filter((n) => n.group === 1).map(link)}
-          <div className="nav-group-label" aria-hidden="true">
-            Fontes e canais
-          </div>
-          {NAV.filter((n) => n.group === 2).map(link)}
-          <div className="nav-group-label" aria-hidden="true">
-            Sistema
-          </div>
-          {NAV.filter((n) => n.group === 3).map(link)}
+          {NAV_GROUPS.map(({ group, label }) => (
+            <div key={group} className="nav-group">
+              {label && (
+                <div className="nav-group-label" aria-hidden="true">
+                  {label}
+                </div>
+              )}
+              {NAV.filter((n) => n.group === group).map(link)}
+            </div>
+          ))}
         </nav>
         <div className="sidebar-foot">
           <ActivityPill jobs={activeJobs} />

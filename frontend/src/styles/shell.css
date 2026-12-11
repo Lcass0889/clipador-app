@@ -106,7 +106,8 @@ html.is-desktop .sidebar {
   margin: 4px 2px 12px;
   flex: none;
 }
-.sidebar nav {
+.sidebar nav,
+.sidebar .nav-group {
   display: grid;
   gap: var(--space-0);
 }

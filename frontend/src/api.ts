@@ -1188,6 +1188,97 @@ export interface LiveMarkResult {
 }
 
 // ---------------------------------------------------------------------------- chamadas
+
+// ---------------------------------------------------------------------------- Fábrica de Histórias e IA local (do Clipador Pro Mark 3)
+export interface StoryVoice {
+  id: string;
+  label: string;
+  engine: "kokoro" | "piper" | "edge";
+  gender: "F" | "M";
+  online: boolean;
+  installed: boolean;
+  download_mb: number;
+}
+export interface StoryOptions {
+  genres: { id: string; label: string }[];
+  voices: StoryVoice[];
+  default_voice: string;
+  caption_styles: { id: string; label: string }[];
+  backgrounds: { name: string; size_mb: number }[];
+  ai: { provider: string; model: string; detail: string };
+}
+export interface StoryParams {
+  genre: string;
+  premise: string;
+  voice: string;
+  speed: number;
+  minutes: number;
+  cuts: number;
+  allow_online: boolean;
+  caption_style: string;
+  highlight: string;
+  background: string;
+}
+export interface StoryCut {
+  n: number;
+  start: number;
+  end: number;
+  duration: number;
+  hook: string;
+  category: string;
+  title: string;
+  description: string;
+}
+export interface Story {
+  id: number;
+  title: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled";
+  params: Partial<StoryParams>;
+  synopsis: string;
+  description: string;
+  hashtags: string;
+  duration: number;
+  words: number;
+  engine: string;
+  ai_model: string;
+  error: string;
+  job: { id: number; status: string; progress: number; stage: string; error: string } | null;
+  has_full: boolean;
+  cuts: StoryCut[];
+  export_dir: string;
+  created_at: string | null;
+  finished_at: string | null;
+}
+export interface LocalAiStatus {
+  hardware: {
+    os: string;
+    cpu: string;
+    threads: number;
+    ram_total_gb: number;
+    ram_free_gb: number;
+    disk_free_gb: number;
+    gpu_vendor: string;
+    gpus: string[];
+    vram_gb: number;
+    recommended_text: string;
+    recommended_vision: string;
+    notes: string[];
+  };
+  ollama: { running: boolean; url: string; installed: { name: string; size_gb: number }[] };
+  catalog: { name: string; size_gb: number; kind: "text" | "vision"; desc: string; recommended: boolean; installed: boolean }[];
+  confirm_above_gb: number;
+  pulls: { job_id: number; model: string; progress: number; stage: string; status: string }[];
+  in_use: { provider: string; model: string };
+}
+export interface ShutdownState {
+  armed: boolean;
+  armed_at: string | null;
+  fired_at: string | null;
+  pending: number;
+  delay_seconds: number;
+  cancelled?: boolean;
+}
+
 export const api = {
   // autenticação
   authStatus: () => request<AuthStatus>("GET", "/api/auth/status", undefined, { silent401: true }),
@@ -1328,6 +1419,48 @@ export const api = {
     return request<{ id: number; name: string }>("POST", "/api/music", fd);
   },
   deleteMusic: (id: number) => del<{ ok: boolean }>(`/api/music/${id}`),
+
+  // Fábrica de Histórias
+  storyOptions: () => get<StoryOptions>("/api/stories/options"),
+  stories: () => get<Story[]>("/api/stories"),
+  story: (id: number) => get<Story>(`/api/stories/${id}`),
+  createStory: (body: StoryParams) => post<Story>("/api/stories", body),
+  cancelStory: (id: number) => post<Story>(`/api/stories/${id}/cancel`),
+  retryStory: (id: number) => post<Story>(`/api/stories/${id}/retry`),
+  deleteStory: (id: number) => del<{ ok: boolean }>(`/api/stories/${id}`),
+  storyScript: async (id: number) => {
+    const res = await fetch(`/api/stories/${id}/script`, { credentials: "same-origin" });
+    if (!res.ok) throw new ApiError(res.status, "O roteiro ainda não foi escrito.");
+    return res.text();
+  },
+  storyFullUrl: (id: number) => `/api/stories/${id}/full`,
+  storyCutUrl: (id: number, n: number) => `/api/stories/${id}/cuts/${n}`,
+  voicePreview: async (voice: string, speed: number) => {
+    const res = await fetch("/api/stories/voice-preview", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ voice, speed }),
+    });
+    if (!res.ok) throw new ApiError(res.status, detailFrom(await parse(res), res.status));
+    return res.blob();
+  },
+  uploadStoryBackground: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request<{ name: string; size_mb: number }>("POST", "/api/stories/backgrounds", fd);
+  },
+  deleteStoryBackground: (name: string) => del<{ ok: boolean }>(`/api/stories/backgrounds/${encodeURIComponent(name)}`),
+
+  // IA local (hardware e modelos do Ollama)
+  localAi: () => get<LocalAiStatus>("/api/local-ai"),
+  pullModel: (model: string, confirmLarge: boolean) =>
+    post<{ job_id: number; model: string; size_gb: number }>("/api/local-ai/pull", { model, confirm_large: confirmLarge }),
+
+  // desligar o PC quando a fila terminar
+  shutdownState: () => get<ShutdownState>("/api/system/shutdown-when-idle"),
+  armShutdown: (on: boolean) => put<ShutdownState>("/api/system/shutdown-when-idle", { on }),
+  cancelShutdown: () => post<ShutdownState>("/api/system/shutdown-when-idle/cancel"),
 };
 
 /**

@@ -401,6 +401,7 @@ def build_ass(
     texts: list[dict] | None = None,
     cta: dict | None = None,
     nametag: dict | None = None,
+    watermark=None,
 ) -> str:
     """Monta o arquivo ASS completo. Todos os tempos ja estao na linha do tempo do corte final.
 
@@ -458,6 +459,10 @@ def build_ass(
     # canal do streamer: texto pequeno e legivel num "chip" escuro semitransparente
     header.append("Style: Tag,Poppins ExtraBold,40,&H00FFFFFF,&H00FFFFFF,&H50000000,&H50000000,0,0,0,0,100,100,0,0,3,"
                   "10,0,7,40,40,40,1")
+    if watermark is not None and watermark.active:
+        from .watermark import style_line
+
+        header.append(style_line(PLAY_W, PLAY_H))
     header += ["", "[Events]",
                "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     events: list[str] = []
@@ -596,6 +601,11 @@ def build_ass(
         bg = ass_color(cta.get("background", "#E11D48"))
         add(3, max(0.0, duration - dur), duration, "Hook",
             f"{{\\an5\\pos({PLAY_W // 2},{int(0.15 * PLAY_H)})\\3c{bg}\\4c{bg}\\fad(150,0)}}" + "\\N".join(lines))
+
+    if watermark is not None and watermark.active:
+        from .watermark import events as watermark_events
+
+        events += watermark_events(watermark, duration, PLAY_W, PLAY_H)
 
     return "\n".join(header + events) + "\n"
 

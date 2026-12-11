@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { api, media, type AiStatus, type Clip, type Dashboard } from "../api";
+import { api, media, type AiStatus, type Clip, type Dashboard, type Story } from "../api";
 import { AiSpend } from "../components/AiTools";
 import { useConfirm } from "../components/Feedback";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { PublicationActions } from "../components/publication";
 import { JobList, PlatformName, PubStatusBadge } from "../components/status";
 import { OpenReadyFolder } from "../components/OpenReadyFolder";
@@ -73,6 +73,69 @@ function ReviewItem({ clip }: { clip: Clip }) {
   );
 }
 
+/** Atalhos do "Começar": o que dá para produzir no Clipador, a um clique. */
+const STARTS: { to: string; icon: IconName; title: string; text: string }[] = [
+  { to: "/biblioteca?adicionar=1", icon: "film", title: "Cortar um vídeo", text: "Envie uma live gravada ou cole um link: o Clipador acha os melhores momentos." },
+  { to: "/gravar", icon: "record", title: "Gravar uma live", text: "Grava a live enquanto ela acontece e já corta no fim." },
+  { to: "/historias", icon: "book", title: "Criar uma história", text: "Roteiro com IA, narração neural e vídeo 16:9 com cortes 9:16." },
+];
+
+function StartPanel() {
+  return (
+    <Panel title="Começar">
+      <ul className="start-grid">
+        {STARTS.map((s) => (
+          <li key={s.to}>
+            <Link to={s.to} className="start-tile">
+              <span className="start-icon" aria-hidden="true">
+                <Icon name={s.icon} size={18} />
+              </span>
+              <span className="start-title">{s.title}</span>
+              <span className="start-text small soft">{s.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+const STORY_STATE: Record<Story["status"], string> = {
+  queued: "Na fila",
+  running: "Em produção",
+  done: "Pronta",
+  failed: "Falhou",
+  cancelled: "Cancelada",
+};
+
+function RecentStories({ stories }: { stories: Story[] }) {
+  return (
+    <Panel
+      title="Histórias recentes"
+      actions={
+        <Link to="/historias" className="link-btn">
+          Abrir Histórias
+        </Link>
+      }
+    >
+      <ul className="list upcoming-list">
+        {stories.slice(0, 4).map((st) => (
+          <li key={st.id} className="upcoming-row">
+            <span className="mono upcoming-when">{st.duration > 0 ? fmtClock(st.duration) : "--:--"}</span>
+            <Link to="/historias" className="clamp-1 upcoming-title" title={st.title || undefined}>
+              {st.title || "História sem título"}
+            </Link>
+            <span className="upcoming-side small soft">
+              {st.status === "running" && st.job ? `${Math.round(st.job.progress * 100)}%` : STORY_STATE[st.status]}
+              {st.status === "done" && st.cuts.length > 0 && ` · ${st.cuts.length} corte${st.cuts.length > 1 ? "s" : ""}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 function isBusy(d: Dashboard) {
   return d.active_jobs.length > 0 || d.counts.videos_processing > 0 || d.upcoming.some((p) => p.status === "queued" || p.status === "publishing");
 }
@@ -82,6 +145,9 @@ export function DashboardPage() {
   const review = usePolling(() => api.clips({ status: "rendered", approval: "pending" }), []);
   const unread = usePolling(() => api.notifications({ unread: true, limit: 5 }), []);
   const ai = usePolling(() => api.aiStatus(), []);
+  const stories = usePolling(() => api.stories(), [], {
+    active: (list) => list.some((st) => st.status === "queued" || st.status === "running"),
+  });
   const busy = useBusy();
   const confirm = useConfirm();
   const d = dash.data;
@@ -119,6 +185,8 @@ export function DashboardPage() {
   const c = d.counts;
   const pending = review.data ?? [];
   const storage = d.storage;
+  const storyList = stories.data ?? [];
+  const storiesRunning = storyList.filter((st) => st.status === "queued" || st.status === "running").length;
   const noVideos = c.projects > 0 && c.videos === 0;
   const hasAttention = d.attention.length > 0 || c.accounts_attention > 0;
   const nothingNeeded = !hasAttention && pending.length === 0;
@@ -188,6 +256,25 @@ export function DashboardPage() {
             note={c.clips_pending_review > 0 ? `${c.clips_pending_review} aguardando revisão` : undefined}
             tone="warn"
             to="/biblioteca?aba=cortes"
+          />
+          <Stat
+            label="Publicados"
+            value={c.published_7d}
+            note={c.scheduled > 0 ? `nos últimos 7 dias · ${c.scheduled} agendado${c.scheduled > 1 ? "s" : ""}` : "nos últimos 7 dias"}
+            to="/publicacoes"
+          />
+          <Stat
+            label="Histórias"
+            value={storyList.length}
+            note={storiesRunning > 0 ? `${storiesRunning} em produção` : undefined}
+            to="/historias"
+          />
+          <Stat
+            label="Contas"
+            value={c.accounts}
+            note={c.accounts_attention > 0 ? `${c.accounts_attention} para reconectar` : undefined}
+            tone="warn"
+            to="/contas"
           />
         </section>
       </div>
@@ -290,7 +377,6 @@ export function DashboardPage() {
             </Panel>
           )}
 
-          {/* Os cortes são postados à mão: o painel só aparece se houver algo agendado de antes. */}
           {d.upcoming.length > 0 && (
           <Panel
             title="Próximas publicações"
@@ -322,6 +408,9 @@ export function DashboardPage() {
             )}
           </Panel>
           )}
+
+          {storyList.length > 0 && <RecentStories stories={storyList} />}
+          <StartPanel />
         </div>
 
         <div className="stack">

@@ -36,6 +36,7 @@ GROUPS = {
            "CLIPADOR_OLLAMA_MODEL", "CLIPADOR_OLLAMA_VISION_MODEL"],
     "processing": ["CLIPADOR_WHISPER_MODEL", "CLIPADOR_WHISPER_DEVICE", "CLIPADOR_VIDEO_ENCODER",
                    "CLIPADOR_RENDER_FPS"],
+    "watermark": ["CLIPADOR_WATERMARK_TEXT", "CLIPADOR_WATERMARK_MODE", "CLIPADOR_WATERMARK_POSITION"],
     "limits": ["CLIPADOR_MONTHLY_BUDGET_USD", "CLIPADOR_STORAGE_LIMIT_GB", "CLIPADOR_MAX_UPLOAD_GB",
                "CLIPADOR_MAX_VIDEO_HOURS"],
 }
@@ -178,7 +179,9 @@ def test_form_lists_groups_and_fields_without_any_secret(logged):
     assert options == {"CLIPADOR_LLM_PROVIDER": ["auto", "anthropic", "ollama", "none"],
                        "CLIPADOR_WHISPER_DEVICE": ["auto", "cuda", "cpu"],
                        "CLIPADOR_VIDEO_ENCODER": ["auto", "h264_nvenc", "libx264"],
-                       "CLIPADOR_RENDER_FPS": ["30", "60"]}
+                       "CLIPADOR_RENDER_FPS": ["30", "60"],
+                       "CLIPADOR_WATERMARK_MODE": ["off", "static", "moving"],
+                       "CLIPADOR_WATERMARK_POSITION": ["center", "lower", "top_right", "bottom_left"]}
     assert all(o["label"] for f in fields.values() for o in f.get("options", []))
     assert {k for k, f in fields.items() if f["type"] == "number"} == set(GROUPS["limits"])
     # IDs nao sao segredo e voltam; chaves secretas so dizem se existem

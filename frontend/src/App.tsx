@@ -22,6 +22,7 @@ import { PublicationsPage } from "./pages/Publications";
 import { RecordingPage } from "./pages/Recording";
 import { ReferencesPage } from "./pages/References";
 import { SettingsPage } from "./pages/Settings";
+import { StoriesPage } from "./pages/Stories";
 import { VideoDetailPage } from "./pages/VideoDetail";
 
 function NotFound() {
@@ -89,6 +90,7 @@ export default function App() {
                   <Route path="/" element={<DashboardPage />} />
                   <Route path="/biblioteca" element={<LibraryPage />} />
                   <Route path="/gravar" element={<RecordingPage />} />
+                  <Route path="/historias" element={<StoriesPage />} />
                   <Route path="/videos/:id" element={<VideoDetailPage />} />
                   <Route path="/clips/:id" element={<ClipEditorPage />} />
                   <Route path="/referencias" element={<ReferencesPage />} />

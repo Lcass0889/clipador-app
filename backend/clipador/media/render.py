@@ -16,6 +16,7 @@ from pathlib import Path
 from ..config import get_settings
 from ..jobs.queue import PermanentError
 from .captions import FONT_FILES, PLAY_H, PLAY_W, Word, build_ass, build_srt
+from .watermark import from_settings as watermark_from_settings
 from .ffmpeg import FFmpegError, MediaInfo, encoder_args, extract_frame, probe, run_ffmpeg
 from .reframe import LAYOUT_ASPECT, OUT_H, OUT_W, SPLIT_CAM_H, split_cam_h
 from .sfx import ensure_sfx
@@ -503,7 +504,8 @@ def render_clip(
     if nametag and float(cap_cfg.get("position", 0.68)) > cap_max:
         cap_cfg["position"] = cap_max  # a legenda sobe um pouco para nao encostar no @ do streamer
     ass_text = build_ass(words, cap_cfg, duration=out_dur, hook=shift_hook(plan.get("hook")),
-                         texts=[shift(t) for t in (plan.get("texts") or [])], cta=cta, nametag=nametag)
+                         texts=[shift(t) for t in (plan.get("texts") or [])], cta=cta, nametag=nametag,
+                         watermark=watermark_from_settings())
     (work / "captions.ass").write_text(ass_text, encoding="utf-8")
     post.append("subtitles=captions.ass:fontsdir=fonts")
     # capa: o quadro do instante da capa sai do mesmo grafo, ANTES da legenda, do gancho, do CTA e do logo (a capa

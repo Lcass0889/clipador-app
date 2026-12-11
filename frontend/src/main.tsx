@@ -5,6 +5,7 @@ import "./styles/editor.css";
 import "./styles/admin.css";
 import "./styles/publishing.css";
 import "./styles/insights.css";
+import "./styles/stories.css";
 import "./styles/desktop.css";
 import "./styles/shell.css";
 

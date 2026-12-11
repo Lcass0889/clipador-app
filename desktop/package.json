@@ -1,7 +1,7 @@
 {
   "name": "clipador-desktop",
   "productName": "Clipador",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Clipador para Windows: cortes automáticos de vídeos de games para Shorts, Reels e TikTok.",
   "author": "Clipador",
   "private": true,

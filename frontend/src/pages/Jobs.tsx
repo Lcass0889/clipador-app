@@ -1,8 +1,10 @@
 // Tarefas recentes da fila (processamento, render, publicação, pesquisa), com cancelar e repetir.
 import { useState } from "react";
-import { api, type Job } from "../api";
+import { api, type Job, type ShutdownState } from "../api";
+import { useToast } from "../components/Feedback";
 import { JobList } from "../components/status";
-import { Empty, LoadError, PageHeader, Panel, Segmented, Skeleton } from "../components/ui";
+import { Button, Empty, LoadError, PageHeader, Panel, Segmented, Skeleton, Switch } from "../components/ui";
+import { isDesktop } from "../desktop";
 import { usePolling } from "../hooks/usePolling";
 
 type Filter = "all" | "active" | "failed";
@@ -35,6 +37,7 @@ export function JobsPage() {
       />
 
       <div className="list-page stack">
+        {isDesktop && <ShutdownPanel activeCount={activeCount} />}
         <div className="jobs-filters">
           <Segmented
             label="Filtrar tarefas"
@@ -64,5 +67,61 @@ export function JobsPage() {
         {all.length >= 100 && <p className="small muted jobs-foot">Mostrando as 100 tarefas mais recentes.</p>}
       </div>
     </div>
+  );
+}
+
+/** Desligar o PC quando a fila terminar (do Clipador Pro Mark 3): de uma vez só, e só se tudo der certo. */
+function ShutdownPanel({ activeCount }: { activeCount: number }) {
+  const toast = useToast();
+  const state = usePolling(() => api.shutdownState(), [activeCount], { active: (d) => d.armed });
+  const [busy, setBusy] = useState(false);
+  const d: ShutdownState | null = state.data;
+  if (!d) return null;
+
+  const toggle = async (on: boolean) => {
+    setBusy(true);
+    try {
+      state.setData(await api.armShutdown(on));
+      if (on) toast.info("O PC desliga 2 minutos depois que a fila terminar sem erros.");
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const cancel = async () => {
+    setBusy(true);
+    try {
+      const r = await api.cancelShutdown();
+      state.setData(r);
+      toast.ok(r.cancelled ? "Desligamento cancelado." : "Não havia desligamento agendado no Windows.");
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel className={`shutdown-panel ${d.armed ? "is-armed" : ""}`}>
+      <Switch
+        label="Desligar o PC quando a fila terminar"
+        hint={
+          d.armed
+            ? `Esperando ${d.pending} tarefa(s). Se alguma falhar ou for cancelada, o PC não desliga. Publicações agendadas não saem com o PC desligado.`
+            : d.pending
+              ? "Vale uma vez: renderizações, transcrições, histórias e downloads. Você recebe 2 minutos de aviso."
+              : "Disponível quando houver algo na fila (vídeo, corte ou história)."
+        }
+        checked={d.armed}
+        disabled={busy || (!d.armed && d.pending === 0)}
+        onChange={(v) => void toggle(v)}
+      />
+      {d.fired_at && (
+        <Button icon="x" busy={busy} onClick={() => void cancel()}>
+          Cancelar o desligamento
+        </Button>
+      )}
+    </Panel>
   );
 }

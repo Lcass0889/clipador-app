@@ -10,6 +10,7 @@ import { useSession } from "../hooks/context";
 import { useBusy } from "../hooks/useBusy";
 import { usePolling } from "../hooks/usePolling";
 import { IntegrationsSection, providerLabel } from "./settings/IntegrationsSection";
+import { LocalAiSection } from "./settings/LocalAiSection";
 import { ProgramSection } from "./settings/ProgramSection";
 
 const MUSIC_MAX_BYTES = 60 * 1024 * 1024;
@@ -435,11 +436,12 @@ function SessionPanel() {
 }
 
 // ---------------------------------------------------------------------------- página
-type SectionId = "programa" | "chaves" | "consumo" | "musicas" | "sessao";
+type SectionId = "programa" | "chaves" | "ia-local" | "consumo" | "musicas" | "sessao";
 
 const SECTIONS: { id: SectionId; label: string }[] = [
   { id: "programa", label: "Programa" },
   { id: "chaves", label: "Chaves e integrações" },
+  { id: "ia-local", label: "IA local" },
   { id: "consumo", label: "Consumo" },
   { id: "musicas", label: "Músicas licenciadas" },
   { id: "sessao", label: "Sessão" },
@@ -524,6 +526,10 @@ export function SettingsPage() {
           <div className="stack">
             <IntegrationsSection settings={settings.data} onSaved={afterSave} />
           </div>
+        </SectionPane>
+
+        <SectionPane id="ia-local" current={section} className="set-narrow">
+          {section === "ia-local" && <LocalAiSection />}
         </SectionPane>
 
         <SectionPane id="consumo" current={section} className="set-narrow">

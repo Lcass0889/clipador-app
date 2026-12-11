@@ -338,3 +338,32 @@ class LiveSession(Base):
     # chat ao vivo: {platform, channel, enabled, status (off|connecting|live|error), messages, suggestions, error}
     chat: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
+
+
+class Story(Base):
+    """Historia narrada da Fabrica de Historias (trazida do Clipador Pro Mark 3): roteiro escrito pela IA em
+    capitulos com memoria narrativa, narracao por voz neural (Kokoro/Piper offline ou Edge-TTS online), video
+    completo 16:9 com legenda e cortes verticais 9:16 nos momentos de suspense.
+
+    `params`: o pedido (genero, premissa, voz, velocidade, minutos, cortes, fundo). `outputs`: {"full": {...},
+    "cuts": [{n, path, start, end, hook, category, title, description}], "script": caminho do roteiro}."""
+
+    __tablename__ = "stories"
+    __table_args__ = ({"sqlite_autoincrement": True},)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(300), default="")
+    # queued | running | done | failed | cancelled
+    status: Mapped[str] = mapped_column(String(20), default="queued", index=True)
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    synopsis: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    hashtags: Mapped[str] = mapped_column(Text, default="")
+    outputs: Mapped[dict] = mapped_column(JSON, default=dict)
+    duration: Mapped[float] = mapped_column(Float, default=0.0)
+    words: Mapped[int] = mapped_column(Integer, default=0)
+    engine: Mapped[str] = mapped_column(String(120), default="")
+    ai_model: Mapped[str] = mapped_column(String(120), default="")
+    error: Mapped[str] = mapped_column(Text, default="")
+    job_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

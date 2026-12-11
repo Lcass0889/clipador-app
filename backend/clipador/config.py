@@ -111,6 +111,11 @@ class Settings(BaseSettings):
     export_dir: str = ""
     auto_export: bool = True
 
+    # Marca d'agua anti-roubo (do Clipador Pro Mark 3) em cortes e historias: off | static | moving
+    watermark_text: str = ""
+    watermark_mode: str = "off"
+    watermark_position: str = "center"  # center | lower | top_right | bottom_left
+
     secret_key: str = Field(default="", description="Chave mestra; se vazia, e gerada em data/secret.key")
 
     # Aplicativo desktop (docs/desktop-contrato.md)
@@ -164,6 +169,21 @@ class Settings(BaseSettings):
     def logs_dir(self) -> Path:
         return self.data_dir / "logs"
 
+    @property
+    def stories_dir(self) -> Path:
+        """Historias da Fabrica de Historias: uma pasta por historia (roteiro, narracao, videos)."""
+        return self.data_dir / "stories"
+
+    @property
+    def story_backgrounds_dir(self) -> Path:
+        """Videos de fundo das historias (gameplay, ASMR...): enviados pelo painel."""
+        return self.data_dir / "assets" / "story_backgrounds"
+
+    @property
+    def tts_models_dir(self) -> Path:
+        """Modelos das vozes locais (Kokoro e Piper), baixados no primeiro uso de cada voz."""
+        return self.data_dir / "models" / "tts"
+
     def ensure_dirs(self) -> None:
         for d in (
             self.data_dir,
@@ -175,6 +195,8 @@ class Settings(BaseSettings):
             self.logs_dir,
             self.assets_dir / "brand",
             self.assets_dir / "music",
+            self.stories_dir,
+            self.story_backgrounds_dir,
         ):
             d.mkdir(parents=True, exist_ok=True)
 
